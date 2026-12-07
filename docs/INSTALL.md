@@ -1,5 +1,7 @@
 # 安装 MiAuto 0.1.1
 
+这份安装说明适用于通用版。GKUI 19、Android 5.1 的 MiAuto E01 使用[单独的测试构建](../scripts/e01-usb-ble/README.txt)。
+
 把 APK 装到**车机的 Android 系统上**，不是装在手机上。
 已验证设备：Newland NLS-MT9055-GL（Android 11 / arm64）。比亚迪及其他车机**尚未验证**。
 手机需要支持 ICCOA CarLink —— 小米 CarWith、OPPO Car+ 车联、vivo Jovi InCar，或设置里有对应的投屏入口；

@@ -1,0 +1,9 @@
+<!-- XCLauncher3 uses the same 180px × 240px declaration for its stock 1×2 media card. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180px"
+    android:minHeight="240px"
+    android:initialLayout="@layout/e01_projection_widget"
+    android:previewImage="@mipmap/ic_launcher"
+    android:resizeMode="none"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

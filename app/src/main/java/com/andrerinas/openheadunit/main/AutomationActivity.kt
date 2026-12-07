@@ -15,7 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * A transparent activity that handles App Shortcuts and Deep Links.
+ * A transparent activity that handles app shortcuts and signature-authorized automation.
  * It translates incoming intents into service actions for AapService.
  */
 class AutomationActivity : AppCompatActivity() {

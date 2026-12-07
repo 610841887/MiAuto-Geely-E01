@@ -12,6 +12,8 @@ AGPL-3.0. See the root LICENSE and COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt.
   Source and license: https://github.com/libusb/libusb
 - Kotlin, AndroidX, Material Components, protobuf and other dependencies are declared
   in the Gradle build files. Their original notices and licenses apply.
+- The separate MiAuto E01 build uses BTstack at a pinned commit and includes its license
+  and the micro-ecc license in the locally assembled APK. See the [E01 dependency notes](../scripts/e01-usb-ble/README.txt).
 - Android Auto name and mark belong to Google. BYD belongs to its respective owner.
   Neither company endorses this independent project.
 

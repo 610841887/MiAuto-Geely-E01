@@ -52,6 +52,9 @@
     <permission
         android:name="com.andrerinas.openheadunit.permission.NAVIGATION_UPDATE"
         android:protectionLevel="signature" />
+    <permission
+        android:name="${applicationId}.permission.AUTOMATE"
+        android:protectionLevel="signature" />
 
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
@@ -369,6 +372,7 @@
             android:name=".main.AutomationActivity"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:permission="${applicationId}.permission.AUTOMATE"
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">

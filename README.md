@@ -1,204 +1,52 @@
-# MiAuto
+# MiAuto E01
 
-**Xiaomi CarWith, OPPO Car+, vivo Jovi InCar and other ICCOA CarLink phones, on your car's head
-unit. Wireless.**
+[English](README.md) · [简体中文](README.zh-CN.md) · [E01 1.0 download](https://github.com/610841887/MiAuto/releases/tag/v1.0) · [Original MiAuto project (general edition)](https://github.com/PiggyBackBayonet/MiAuto)
 
-**MiAuto runs on the car**, advertises itself as an ICCOA CarLink-capable head unit, and pairs
-with a phone that already supports it — Xiaomi CarWith, OPPO Car+ 车联, vivo Jovi InCar and
-others. Your phone keeps its own maps, music and calling apps — nothing extra is installed on
-the phone, and the car needs no companion account, dongle, cable, root or firmware modification.
+MiAuto E01 receives wireless ICCOA CarLink projection from phones with Xiaomi CarWith, OPPO Car+ or vivo Jovi InCar. It targets GKUI 19, Android 5.1 (API 22), ARM64 and a 1920×720 display. A compatible USB BLE adapter handles discovery and pairing. Projection runs over Wi-Fi.
 
-> **This repository is built on [DiAuto Pro](https://github.com/zutaozhong-hash/DiAuto-Pro)**,
-> which is an independent fork of [DiAuto](https://github.com/shihabal3amri/DiAuto), which in
-> turn is an independent fork of [Open Headunit](https://github.com/andreknieriem/open-headunit).
-> The car-side shell, the settings tree and the BYD cluster / HUD outputs come from that
-> lineage; the phone-side protocol has been replaced with ICCOA CarLink — the one protocol that
-> Xiaomi CarWith, OPPO Car+ and vivo Jovi InCar all speak.
-> See [Credits and license](#credits-and-license) below.
+![MiAuto showing a pairing code on the head unit](site/assets/connect.png)
 
-[Download & installation](https://piggybackbayonet.github.io/MiAuto/) ·
-[Latest release](https://github.com/PiggyBackBayonet/MiAuto/releases/latest)
+## Connect
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+While parked, plug the adapter into a data-capable USB port and grant USB access in MiAuto. Enable Bluetooth and Wi-Fi on the phone. Open CarWith, Car+ or Jovi InCar, choose the head unit and confirm the six-digit pairing code.
 
-![The car waiting with a 6-digit pairing code, and the CarWith session name](site/assets/connect.png)
+MiAuto E01 includes Android 5.1 compatibility work for video, audio and the microphone, hotspot frequency detection, standby and reconnect, and a full-exit action. Steering-wheel track controls, cluster media and illumination following depend on the head unit. E01 instrument navigation is still experimental. [Headlight-following notes](docs/E01_HEADLIGHT_NIGHT_MODE.md)
 
-## What's new in 0.1.1
+## USB Bluetooth adapters on E01
 
-Wording only — behaviour is identical to 0.1.0.
+A USB HCI adapter must support BLE advertising and expose interrupt IN, bulk IN and bulk OUT endpoints on the same Bluetooth interface. MiAuto recognizes standard `E0 / 01 / 01` interfaces. It also recognizes interface 0 of the Broadcom `0A5C:21EC` variant that exposes `FF / 01 / 01`. That variant passed HCI and LE advertising checks on a Mac. Test USB permission and a real phone connection on your head unit before calling your adapter compatible.
 
-- ICCOA CarLink is a standard jointly initiated by Xiaomi, OPPO and vivo, so the home screen,
-  the About and Support screens and the legal notice now name Xiaomi CarWith, OPPO Car+ and
-  vivo Jovi InCar together instead of Xiaomi alone.
-- The legal notice now explains what ICCOA CarLink is, and lists OPPO and vivo alongside
-  Xiaomi, ICCOA, Google and BYD.
-- Added Traditional Chinese home-screen strings; a zh-TW device used to fall back to English.
+**[AI-assisted USB Bluetooth adapter guide (中文)](docs/E01_USB_BLUETOOTH_AI.md)** includes commands to identify your adapter, which descriptor fields to give an AI assistant, a prompt you can paste, and how to verify a patch. Start with the USB VID:PID, interface descriptors, all endpoint types and directions, and a short `MiAuto/USBBLE` log from the E01. Adapter marketing names alone rarely identify the controller.
 
-## What's new in 0.1.0
+## E01 source checks and builds
 
-First public release.
+The source checks compile the E01 helpers and can test the USB BLE host without the ICCOA runtime or a base APK. The optional Android 5.1 emulator checks cover the API 22 integration.
 
-- Wireless ICCOA CarLink reception on the car — Xiaomi CarWith, OPPO Car+ and vivo Jovi InCar
-  phones included — with a 6-digit pairing code shown on the car screen and confirmed on the
-  phone.
-- A **30-second re-advertise watchdog**: while the car is unconnected it restarts its
-  advertisement, which brings back a pairing prompt that was dismissed on the phone without
-  restarting the app.
-- The **full settings tree inherited from the base project** — connection, display, video,
-  input, audio, backup, reset and diagnostics.
-- The inherited **instrument cluster and HUD projection paths**, kept for cars that expose
-  those areas and off by default.
-- Its own package name (`com.miauto.app`) and its own release signing key, so MiAuto installs
-  next to other receiver apps on the same head unit.
+```sh
+python3 -B scripts/e01-usb-ble/verify_source.py \
+  --android-jar "$ANDROID_HOME/platforms/android-36/android.jar" \
+  --d8 "$ANDROID_HOME/build-tools/36.0.0/d8"
+```
 
-## Headline features
+Add `--btstack /path/to/btstack` to run the native host tests with the pinned BTstack source. To build the E01 APK locally, use the SHA-256-checked MiAuto E01 Android 5.1 test4 base, the matching toolchain, and your own signing files. Keep the base APK, standalone SDK, signing files and test builds local. [E01 build guide](scripts/e01-usb-ble/README.txt)
 
-Each item below is described with its actual state, not just its promise.
+## Repository layout
 
-### 1. Phone connectivity on the car
-
-The app advertises an ICCOA CarLink head unit — the kind Xiaomi CarWith, OPPO Car+ and vivo
-Jovi InCar all connect to; the phone finds it in the nearby-device list, a 6-digit code is
-confirmed on the phone, and the phone screen appears on the car. There is no button to press
-on the car side for a normal first pairing.
-
-The car-side codebase still contains the Android Auto half of the base project. It is kept
-only as a foreground keep-alive, and its Android-Auto-only side effects are deliberately
-disabled through a build flag, because the ones that matter here would fight the CarWith
-session for the Wi-Fi Direct group and the local hotspot it needs for its data channel.
-
-### 2. A pairing prompt that comes back
-
-The failure mode worth engineering against is a pairing prompt the user dismissed on the
-phone. The car is still advertising, but the phone will not show the dialog again by itself,
-and the previous behaviour was that the app had to be restarted.
-
-MiAuto re-advertises every 30 seconds while it is not connected:
-
-| Mechanism | Behaviour |
+| Path | Contents |
 | --- | --- |
-| Watchdog | `30 s` timer; on expiry, if still unconnected, re-advertise and schedule the next round |
-| Re-advertise is stop-then-start | Repeating an unchanged advertisement is ignored, so the advertisement is restarted instead |
-| Never interrupts a session | Skipped while a session is coming up or when a cast is running |
-| Timer resets on a new code | The user gets the full 30 seconds to confirm |
-| Manual entry point | A refresh button on the home screen retries immediately; visible only while unconnected |
+| [`app/`](app/) | Android application, resources and native integrations |
+| [`contract/`](contract/) | Shared Android interfaces |
+| [`scripts/e01-usb-ble/`](scripts/e01-usb-ble/) | E01 USB HCI transport, Android 5.1 patch, diagnostics and tests |
+| [`scripts/e01-mic-test/`](scripts/e01-mic-test/) | Standalone E01 microphone test app |
+| [`docs/`](docs/) | Installation, hardware diagnostics and integration notes |
+| [`site/`](site/) | Project site generated by [`scripts/build_site.py`](scripts/build_site.py) |
 
-### 3. Instrument cluster and HUD paths
-
-The base project targets the instrument cluster area that BYD already exposes to third-party
-apps, plus the windshield navigation outputs (arrows, distance, street names). Both paths are
-carried over into MiAuto for cars that expose them.
-
-The cluster mirror is **experimental and off by default**. Where the cluster area is not shared
-with apps, the setting reports the feature as unavailable rather than failing. Cluster
-projection is opt-in per car; the mirror timing control below it is intentionally always shown,
-because a control that hides itself is indistinguishable from a feature that was never built.
-
-**These two paths are carried over and are not yet verified with MiAuto's protocol stack.**
-
-## Features
-
-- Wireless reception for ICCOA CarLink phones (Xiaomi CarWith, OPPO Car+, vivo Jovi InCar and
-  others); the phone stays in a pocket or on a wireless charger.
-- Automatic pairing code, with the 30-second re-advertise watchdog described above.
-- Full settings tree: connection, display, video, input, audio, backup, reset and diagnostics.
-- Instrument cluster mirror and windshield HUD navigation, for cars that expose those areas.
-- Car-friendly home screen: large pairing digits, a refresh button, one entry into settings.
-- Own package name and signing key, so it coexists with other receiver apps.
-- English and Simplified Chinese download page; the app itself ships the community
-  translations inherited from the base project.
-
-## Compatibility and setup
-
-**Verified on a Newland NLS-MT9055-GL running Android 11 (arm64):** the app installs, starts,
-advertises, shows a pairing code, completes a CarWith session, and the pairing code survives a
-cold start.
-
-**Not yet verified:** installation and pairing on a BYD or other production head unit, and the
-instrument cluster / HUD projection paths. If you run one of those setups, expect to be an
-early tester, and please report what you see.
-
-A phone that supports ICCOA CarLink is required: Xiaomi CarWith, OPPO Car+ 车联, vivo Jovi
-InCar, or an equivalent screen-mirroring entry in Settings. This is not Android Auto and not
-Apple CarPlay.
-
-See the [installation guide](docs/INSTALL.md), including permissions and installation routes.
-APK installation must be allowed by your head unit. **Set up while parked.**
-
-## Build
-
-Requires JDK 17, Android SDK 36, NDK `29.0.14206865`, and CMake `3.22.1`.
-Set `ANDROID_HOME` or an untracked `local.properties` with `sdk.dir=...`.
-
-```sh
-./gradlew :app:testGithubDebugUnitTest :app:assembleGithubDebug :app:assembleGithubRelease
-```
-
-APKs are under `app/build/outputs/apk/github/`.
-
-### The CarWith / CarLink protocol layer is not in this repository
-
-ICCOA CarLink — the protocol behind CarWith, Car+ and Jovi InCar — is consumed as a prebuilt
-SDK that is **absent from git** (see [app/libs/README.md](app/libs/README.md)). The compile-time
-half of it is a signature-only stub jar, `app/stubs/icar-sdk-stubs.jar`, which *is* committed —
-it is used for type checking and never enters the APK.
-
-Without the SDK dex the build still succeeds, but the resulting APK has no CarWith support.
-When the SDK dex is present, `injectIccoaDex` appends it to the packaged APK as the next free
-`classesN.dex`, then zipaligns and re-signs, because writing to the zip invalidates whatever
-AGP signed. The task is a finalizer and therefore idempotent: it removes any previously
-injected copy that is byte-identical to the SDK dex before appending, so repeated builds do not
-inflate the APK.
-
-### Signing
-
-Release builds are signed when an untracked `key.properties` provides:
-
-```properties
-storeFile=/absolute/path/to/your-release-keystore.jks
-storePassword=YOUR_PRIVATE_PASSWORD
-keyAlias=YOUR_KEY_ALIAS
-keyPassword=YOUR_PRIVATE_PASSWORD
-```
-
-`storeFile` may be relative to either the repository root or the `app/` module; both locations
-are tried. Never commit signing keys or passwords. Your self-built APK will not upgrade a
-public release unless it is signed with the same key.
-
-### Application IDs
-
-| Build | Application ID | Label |
-| --- | --- | --- |
-| Release | `com.miauto.app` | MiAuto |
-| Debug (coexist) | `com.miauto.app.debug` | MiAuto |
-
-The debug ID lets a test build sit next to a stable install on the same head unit.
-Only the `github` flavor is covered by this repository's CI.
-
-## Website
-
-The static download page lives under `site/` and is generated by `scripts/build_site.py`.
-Edit `site/content.json` and the `BASE` / `REPO` / `VERSION` constants near the top of that
-script, then run:
-
-```sh
-python3 scripts/build_site.py
-```
-
-Do not hand-edit `site/*/index.html` — the next build overwrites them.
-GitHub Actions deploys only `site/` to GitHub Pages.
+For a connection report, include the MiAuto build, head unit and Android versions, phone model, the last successful connection step, and a short relevant log. For a USB adapter, include the descriptors in the linked guide. Remove pairing codes, serial numbers, Bluetooth addresses and Wi-Fi credentials before sharing.
 
 ## Credits and license
 
-MiAuto is built on [DiAuto Pro](https://github.com/zutaozhong-hash/DiAuto-Pro), an independent
-fork of [DiAuto](https://github.com/shihabal3amri/DiAuto), which is an independent fork of
-[Open Headunit](https://github.com/andreknieriem/open-headunit), based on work by its
-contributors and [Michael Reid](https://github.com/mikereidis/headunit).
+MiAuto is built on [DiAuto Pro](https://github.com/zutaozhong-hash/DiAuto-Pro), an independent fork of [DiAuto](https://github.com/shihabal3amri/DiAuto), which is an independent fork of [Open Headunit](https://github.com/andreknieriem/open-headunit). Thanks to their contributors and [Michael Reid](https://github.com/mikereidis/headunit). E01 hotspot and cluster integration work references [DiPlay Geely E01](https://github.com/MarioZero99/DiPlay-Geely-E01).
 
-MiAuto is licensed **AGPL-3.0**. See [LICENSE](LICENSE) and the original copyright notices in
-`COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt`. This repository contains the source for the
-published app.
+The repository's source is licensed under [AGPL-3.0](LICENSE). Third-party code and assets retain their own licensing terms, including BTstack for the separate E01 build. See the [third-party notices](docs/THIRD_PARTY.md), the [E01 dependency notes](scripts/e01-usb-ble/README.txt) and the [original copyright notice](COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt).
 
-This is an independent community project. It is **not affiliated with, authorised by or
-endorsed by Xiaomi, OPPO, vivo, ICCOA, Google or BYD**. Android Auto, CarWith, Car+, Jovi InCar
-and all product and company names mentioned are trademarks of their respective owners.
+MiAuto is an independent community project. Product and company names belong to their respective owners. [Privacy](PRIVACY.md)

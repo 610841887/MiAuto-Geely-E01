@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/da_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/e01_diplay_page_inset">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/E01DiPlayHeading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/e01_launcher_settings_title" />
+
+            <Button
+                android:id="@+id/e01_launcher_settings_back"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/e01_settings_back" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/e01_diplay_section_gap"
+            android:background="@drawable/da_card"
+            android:orientation="vertical"
+            android:padding="@dimen/e01_diplay_card_inset">
+
+            <Button
+                android:id="@+id/e01_launcher_bluetooth_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Switch
+                android:id="@+id/e01_launcher_request_5_ghz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/e01_diplay_action_height"
+                android:text="@string/e01_request_5_ghz"
+                android:textColor="@color/da_text"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/e01_carlink_diagnostics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/e01_carlink_diagnostics" />
+
+            <Switch
+                android:id="@+id/e01_carlink_low_latency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/e01_diplay_action_height"
+                android:text="@string/e01_carlink_low_latency"
+                android:textColor="@color/da_text"
+                android:textSize="18sp" />
+
+            <Switch
+                android:id="@+id/e01_carlink_instrument"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/e01_diplay_action_height"
+                android:text="@string/e01_carlink_instrument"
+                android:textColor="@color/da_text"
+                android:textSize="18sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -5,7 +5,7 @@
 Why this exists
 ---------------
 The CarWith / CarLink protocol SDK ships as a prebuilt dex (``app/libs/icar-sdk.dex``)
-that is appended to the APK *after* R8 has run (see ``injectIccoaDex`` in
+that is included during APK packaging *after* R8 has run (see ``stageIccoaDex`` in
 ``app/build.gradle.kts``). R8 never sees it, so:
 
 * it cannot know which app-side classes the SDK calls at runtime, and

@@ -46,8 +46,8 @@
 
 # --- ICCOA CarLink SDK (Xiaomi CarWith) ---
 # The SDK is consumed two ways: `compileOnly(app/stubs/icar-sdk-stubs.jar)` for type
-# checking, and the real `app/libs/icar-sdk.dex` appended to the APK after packaging
-# (see injectIccoaDex in app/build.gradle.kts). R8 therefore cannot see the SDK
+# checking, and the real `app/libs/icar-sdk.dex` included during APK packaging
+# (see stageIccoaDex in app/build.gradle.kts). R8 therefore cannot see the SDK
 # implementations and reports every referenced SDK class as missing. Downgrade those
 # to warnings — the classes are present at runtime inside the injected dex.
 -dontwarn com.share.**

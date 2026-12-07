@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">E01 麦克风测试</string>
+    <string name="source">输入来源</string>
+    <string-array name="sources">
+        <item>麦克风</item>
+        <item>语音识别</item>
+        <item>通话</item>
+    </string-array>
+    <string name="level">输入电平</string>
+    <string name="level_unavailable">— dBFS</string>
+    <string name="level_silence">−∞ dBFS</string>
+    <string name="level_value">%1$.1f dBFS</string>
+    <string name="ready">开始后对着车机麦克风说话，每次最多录制 10 秒。</string>
+    <string name="opening">正在打开麦克风…</string>
+    <string name="recording">正在采集 · %1$d Hz · %2$.1f 秒</string>
+    <string name="stopping">正在停止采集…</string>
+    <string name="recorded">已录制 %1$.1f 秒 · %2$d Hz</string>
+    <string name="no_samples">本次没有读到音频采样。</string>
+    <string name="permission_denied">请在系统设置中允许使用麦克风。</string>
+    <string name="capture_failed">采集失败 · %1$s</string>
+    <string name="playback_failed">无法回放录音。</string>
+    <string name="playing">正在回放 %1$.1f 秒录音</string>
+    <string name="start">开始测试</string>
+    <string name="stop">停止测试</string>
+    <string name="play">回放录音</string>
+    <string name="stop_playback">停止回放</string>
+</resources>

@@ -1,3 +1,10 @@
+# MiAuto E01 1.0 — 2026-12-07
+
+- 面向 GKUI 19、Android 5.1 和 ARM64 的独立 CarLink 接收端，使用外置 USB BLE 配对、Wi-Fi 投屏。
+- 自动读取车机热点的实际频率，支持开机待命、重连、连接后拉起投屏和彻底退出。
+- 包含 Android 5.1 音视频与麦克风兼容、触摸事件合并、E01 方控切歌和大灯跟随。
+- 补齐 USB 蓝牙识别、AI 适配和验证步骤。[蓝牙适配指南](docs/E01_USB_BLUETOOTH_AI.md)
+
 # MiAuto 0.1.1 — 2026-10-13
 
 - 仅文案修正，行为与 0.1.0 完全一致。ICCOA CarLink 是小米、OPPO、vivo 联合发起的标准，因此首页、「关于」「支持」页面、法务声明与文档统一改为并列书写「小米 CarWith / OPPO Car+ 车联 / vivo Jovi InCar」，不再只提小米。

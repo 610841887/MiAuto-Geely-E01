@@ -6,7 +6,7 @@ The ICCOA CarLink protocol is the phone-side transport behind Xiaomi CarWith, OP
 vivo Jovi InCar. **This file is deliberately absent from the repository.** It is a prebuilt,
 third-party, proprietary bytecode blob, so it is neither redistributed here nor covered by this
 project's AGPL-3.0 licence. `.gitignore` keeps it out (`*.dex`), and
-[`injectIccoaDex`](../build.gradle.kts) treats its absence as "build without CarWith support"
+[the packaging task](../build.gradle.kts) treats its absence as "build without CarWith support"
 rather than as an error.
 
 ### Why it needs a build step at all
@@ -17,7 +17,7 @@ Gradle/AGP does not consume `.dex` files as dependencies — neither `implementa
 | Half | File | How it is used |
 | --- | --- | --- |
 | Compile time | [`app/stubs/icar-sdk-stubs.jar`](../stubs) | **Committed.** Signature-only stubs; `compileOnly`, so it never enters the APK. |
-| Run time | `app/libs/icar-sdk.dex` | Injected into the packaged APK as the next free `classesN.dex`, then the APK is realigned and re-signed. |
+| Run time | `app/libs/icar-sdk.dex` | Packaged by AGP as an additional `classesN.dex` before APK signing. |
 
 The build then loads every `classesN.dex` through the normal `BaseDexClassLoader` path, so the
 SDK classes simply exist at runtime.

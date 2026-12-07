@@ -57,7 +57,10 @@ public class IccoaManager {
     private int castRetry = 0;
 
     // ---- 状态机 ----
-    private volatile boolean sdkInitialized = false;
+    private boolean sdkInitialized;
+    private ICarInitCallback pendingInit;
+    private int lifecycleEpoch;
+    private volatile boolean startRequested;
     private volatile boolean sdkReady = false;
     private volatile boolean castStarted = false;
     private volatile String lastPinCode = null;
@@ -92,6 +95,7 @@ public class IccoaManager {
     };
 
     private void scheduleReAdvertise() {
+        if (!startRequested) return;
         main.removeCallbacks(reAdvertiseRunnable);
         main.postDelayed(reAdvertiseRunnable, RE_ADVERTISE_DELAY_MS);
     }
@@ -119,6 +123,7 @@ public class IccoaManager {
     };
 
     private void scheduleAutoRefresh() {
+        if (!startRequested) return;
         main.removeCallbacks(autoRefreshRunnable);
         main.postDelayed(autoRefreshRunnable, AUTO_REFRESH_INTERVAL_MS);
     }
@@ -154,10 +159,17 @@ public class IccoaManager {
 
     /** 启动（或重启）投屏链路。权限由调用方（Activity）负责。 */
     public void start() {
+        if (Looper.myLooper() != main.getLooper()) {
+            main.post(this::start);
+            return;
+        }
+        startRequested = true;
+        if (pendingInit != null) return;
         log("=== 启动（ICCOA CarWith）===");
         if (sdkInitialized && adapter != null) {
             log("重启：SDK 已初始化，仅重新广播");
             reAdvertise();
+            scheduleAutoRefresh();
             return;
         }
         UCarConfig config;
@@ -179,23 +191,40 @@ public class IccoaManager {
     }
 
     private void initSdk(UCarConfig config) {
-        boolean posted = adapter.init(appCtx, config, new ICarInitCallback() {
+        int epoch = lifecycleEpoch;
+        pendingInit = new ICarInitCallback() {
             @Override
             public void onInitSuccess() {
-                log("★ onInitSuccess()");
-                sdkReady = true;
-                sdkInitialized = true;   // ★ init-once 守门
-                main.post(() -> safe("doAdvertise", IccoaManager.this::doAdvertise));
-                main.post(IccoaManager.this::scheduleAutoRefresh);   // ★ 启动配对码看门狗
+                main.post(() -> {
+                    if (pendingInit != this) return;
+                    pendingInit = null;
+                    sdkInitialized = true;
+                    if (!startRequested) return;
+                    log("★ onInitSuccess()");
+                    sdkReady = true;
+                    if (epoch == lifecycleEpoch) safe("doAdvertise", IccoaManager.this::doAdvertise);
+                    else reAdvertise();
+                    scheduleAutoRefresh();
+                });
             }
 
             @Override
             public void onInitFailed(int errCode) {
-                log("✗ onInitFailed(" + errCode + ")"
-                        + (errCode == 10001 ? " ← HandlerThread 启动失败" : ""));
+                main.post(() -> {
+                    if (pendingInit != this) return;
+                    pendingInit = null;
+                    log("✗ onInitFailed(" + errCode + ")"
+                            + (errCode == 10001 ? " ← HandlerThread 启动失败" : ""));
+                });
             }
-        });
-        if (!posted) log("✗ init() 返回 false —— 任务未提交");
+        };
+        try {
+            if (adapter.init(appCtx, config, pendingInit)) return;
+            log("✗ init() 返回 false —— 任务未提交");
+        } catch (RuntimeException | LinkageError failure) {
+            log("✗ init() 异常: " + failure);
+        }
+        pendingInit = null;
     }
 
     /**
@@ -206,7 +235,7 @@ public class IccoaManager {
      * 车机、也就不会重新弹窗。只有「停-启」才是一次真正的重播。
      */
     private void reAdvertise() {
-        if (adapter == null) return;
+        if (!startRequested || adapter == null) return;
         try {
             adapter.registerCarConnectListener(connectListener);
             adapter.registerPhoneDataListener(phoneDataListener);
@@ -237,6 +266,12 @@ public class IccoaManager {
     }
 
     public void stop() {
+        if (Looper.myLooper() != main.getLooper()) {
+            main.post(this::stop);
+            return;
+        }
+        startRequested = false;
+        ++lifecycleEpoch;
         log("=== 停止 ===");
         if (adapter != null) {
             try { adapter.pauseCast(); } catch (Throwable t) { log("pauseCast 异常: " + t); }
@@ -280,7 +315,7 @@ public class IccoaManager {
     // ==================================================================
 
     private void doAdvertise() {
-        if (adapter == null) return;
+        if (!startRequested || adapter == null) return;
         boolean ok = adapter.startAdvertise();
         log((ok ? "✓ " : "✗ ") + "startAdvertise() = " + ok);
         tryStartCast();
@@ -294,7 +329,7 @@ public class IccoaManager {
      * 这里的十秒预算只用于「Surface 已设但尚未 valid」的短暂窗口。
      */
     private void tryStartCast() {
-        if (!sdkReady || castStarted || adapter == null) return;
+        if (!startRequested || !sdkReady || castStarted || adapter == null) return;
         Surface s = surface;
         if (s == null || !s.isValid()) {
             if (castRetry < CAST_RETRY_MAX) {
@@ -319,6 +354,7 @@ public class IccoaManager {
     private final ICarConnectListener connectListener = new ICarConnectListener() {
         @Override
         public void onPinCode(String pinCode, String carDeviceName) {
+            if (!startRequested) return;
             lastPinCode = pinCode;
             log("★ onPinCode pinCode=" + pinCode + " carDeviceName=" + carDeviceName);
             // 新码下发 → 看门狗重新计时，保证用户拿到完整的有效期去确认，不会刚出码就被重播顶掉。
@@ -328,6 +364,7 @@ public class IccoaManager {
 
         @Override
         public void onConnectStateChanged(String deviceID, int oldState, int newState) {
+            if (!startRequested) return;
             log("onConnectStateChanged " + stateName(oldState) + " -> " + stateName(newState));
             if (newState == 0 && oldState != 0) {
                 // 会话真正结束（不是启动时的初始 DISCONNECTED）。清掉已过期的配对码并延时重新

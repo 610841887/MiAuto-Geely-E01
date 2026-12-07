@@ -1,3 +1,10 @@
+# MiAuto E01 1.0 — 2026-12-07
+
+- Standalone CarLink receiver for GKUI 19, Android 5.1 and ARM64, with USB BLE pairing and Wi-Fi projection.
+- Uses the head unit's actual hotspot frequency. Includes boot standby, reconnect, projection launch on connect and a full-exit action.
+- Includes Android 5.1 video, audio and microphone compatibility, touch event coalescing, and E01 steering-wheel and illumination integration.
+- Documents how to collect USB adapter descriptors and use them to implement and verify adapter support. [USB adapter guide](docs/E01_USB_BLUETOOTH_AI.md)
+
 # MiAuto 0.1.1 — 2026-10-13
 
 - Wording only; behaviour is identical to 0.1.0. ICCOA CarLink is a standard jointly initiated by Xiaomi, OPPO and vivo, so the home screen, the About and Support screens, the legal notice and the documentation now name Xiaomi CarWith, OPPO Car+ and vivo Jovi InCar together instead of Xiaomi alone.

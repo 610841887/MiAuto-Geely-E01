@@ -1,6 +1,7 @@
 # Built application files
 *.apk
 *.ap_
+*.idsig
 
 # Files for the Dalvik VM
 *.dex
@@ -37,9 +38,6 @@ captures/
 # Intellij
 *.iml
 .idea
-
-# Keystore files
-*.jks
 
 # Secrets configuration file
 secrets.properties
@@ -80,7 +78,11 @@ deploy_old_tablet.sh
 
 # Signing and local review artifacts
 key.properties
+*.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
 docs/review/*.png
 
 # Announcements are maintained privately outside the repository.
@@ -89,13 +91,14 @@ docs/TELEGRAM_ANNOUNCEMENTS.md
 # oh-my-claudecode local state
 .omc/
 
-# Local release signing credentials (never commit)
-secrets.properties
-*.jks
-*.keystore
-
 # Local push credential (never commit)
 .gh-push-token
 
-# Scratch space used by local research/verification runs
+# Local builds, device captures, chat attachments and archived prototypes
+/outputs/
+/.codex-attachments/
+/.backsoon/
+/scripts/archive/
 .work/
+__pycache__/
+*.py[cod]

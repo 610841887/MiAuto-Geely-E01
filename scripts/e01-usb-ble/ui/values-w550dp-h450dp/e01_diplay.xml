@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="e01_diplay_page_inset">32dp</dimen>
+    <dimen name="e01_diplay_section_gap">24dp</dimen>
+    <dimen name="e01_diplay_card_inset">24dp</dimen>
+    <dimen name="e01_diplay_heading_size">26sp</dimen>
+    <dimen name="e01_diplay_action_height">56dp</dimen>
+</resources>

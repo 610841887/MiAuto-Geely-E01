@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen">#10151F</color>
+    <color name="panel">#1A2332</color>
+    <color name="text">#F3F6FA</color>
+    <color name="muted">#AEBACB</color>
+    <color name="accent">#FFAA66</color>
+    <color name="meter_track">#303D51</color>
+    <style name="MicTestTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="android:statusBarColor">@color/screen</item>
+        <item name="android:navigationBarColor">@color/screen</item>
+    </style>
+</resources>
