@@ -1,26 +1,44 @@
 # MiAuto E01
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [E01 1.0 download](https://github.com/610841887/MiAuto-Geely-E01/releases/tag/v1.0) · [Original MiAuto project (general edition)](https://github.com/PiggyBackBayonet/MiAuto)
+[English](README.en.md) · [下载 E01 1.0](https://github.com/610841887/MiAuto-Geely-E01/releases/tag/v1.0) · [通用版原项目](https://github.com/PiggyBackBayonet/MiAuto)
 
-MiAuto E01 receives wireless ICCOA CarLink projection from phones with Xiaomi CarWith, OPPO Car+ or vivo Jovi InCar. It targets GKUI 19, Android 5.1 (API 22), ARM64 and a 1920×720 display. A compatible USB BLE adapter handles discovery and pairing. Projection runs over Wi-Fi.
+MiAuto E01 面向 GKUI 19、Android 5.1（API 22）、ARM64 和 1920×720 横屏。车机通过 ICCOA CarLink 接收小米 CarWith、OPPO Car+ 车联和 vivo Jovi InCar 的无线投屏。外置 USB BLE 适配器负责发现和配对，连接后通过 Wi-Fi 投屏。
 
-![MiAuto showing a pairing code on the head unit](site/assets/connect.png)
+![MiAuto E01 1.0 配对页，Android 5.1 模拟器](docs/assets/e01-pairing.png)
 
-## Connect
+## 连接手机
 
-While parked, plug the adapter into a data-capable USB port and grant USB access in MiAuto. Enable Bluetooth and Wi-Fi on the phone. Open CarWith, Car+ or Jovi InCar, choose the head unit and confirm the six-digit pairing code.
+停车后，把 USB 蓝牙适配器插到车机的数据口，打开 MiAuto 并允许访问 USB。手机开启蓝牙和 Wi-Fi，在 CarWith、Car+ 或 Jovi InCar 里选择车机并核对六位配对码。E01 的「连接诊断」可以查看 USB 状态、热点准备和投屏首帧。
 
-MiAuto E01 includes Android 5.1 compatibility work for video, audio and the microphone, hotspot frequency detection, standby and reconnect, and a full-exit action. Steering-wheel track controls, cluster media and illumination following depend on the head unit. E01 instrument navigation is still experimental. [Headlight-following notes](docs/E01_HEADLIGHT_NIGHT_MODE.md)
+## E01 适配项
 
-## USB Bluetooth adapters on E01
+| 项目 | E01 实现 |
+| --- | --- |
+| **Android 5.1 兼容** | 适配 API 22 的配对、Wi-Fi P2P 通道释放、音频焦点、音频播放和录音。 |
+| **外置 USB 蓝牙** | 通过 Android USB Host 授权使用外置适配器完成 BLE 广播、发现和 GATT 配对。 |
+| **车载热点与重连** | 复用车机热点，确认就绪后读取实际频率再发送连接信息。支持按设置请求 5 GHz，热点准备失败后限次重试。 |
+| **横屏投屏与触摸** | 按 E01 的 1920×720 横屏协商，按手机回传尺寸等比显示。联发科 AVC 解码支持可选低延迟模式，触摸队列合并高频移动事件。 |
+| **音乐、导航播报和麦克风** | 适配 Android 5.1 音轨与录音，导航播报优先使用原车导航音频焦点，麦克风按手机协商的采样率工作。 |
+| **开机、后台和退出** | 支持开机待命、连上手机后自动拉起、桌面小部件入口。返回桌面时维持连接和音乐，再进投屏恢复最新画面。彻底退出会停止重连并释放会话资源。 |
+| **方向盘与仪表** | CarLink 在线时接管上一首和下一首，断开后交回车机。可输出歌名、歌手和封面，显示效果取决于仪表和系统媒体界面。 |
+| **大灯跟随** | 可以用 GKUI 19 原厂示宽灯信号切换 CarLink 的日间和夜间模式。 |
+| **连接诊断** | 显示 USB 蓝牙状态、热点就绪、自动拉起、首帧和分辨率。视频日志包含收帧、队列深度与解码耗时。 |
 
-A USB HCI adapter must support BLE advertising and expose interrupt IN, bulk IN and bulk OUT endpoints on the same Bluetooth interface. MiAuto recognizes standard `E0 / 01 / 01` interfaces. It also recognizes interface 0 of the Broadcom `0A5C:21EC` variant that exposes `FF / 01 / 01`. That variant passed HCI and LE advertising checks on a Mac. Test USB permission and a real phone connection on your head unit before calling your adapter compatible.
+仪表导航仍处于采集验证阶段。[大灯跟随实测](docs/E01_HEADLIGHT_NIGHT_MODE.md)
 
-**[AI-assisted USB Bluetooth adapter guide (中文)](docs/E01_USB_BLUETOOTH_AI.md)** includes commands to identify your adapter, which descriptor fields to give an AI assistant, a prompt you can paste, and how to verify a patch. Start with the USB VID:PID, interface descriptors, all endpoint types and directions, and a short `MiAuto/USBBLE` log from the E01. Adapter marketing names alone rarely identify the controller.
+## 让 AI 识别并适配你的 USB 蓝牙
 
-## E01 source checks and builds
+[**打开完整教程**](docs/E01_USB_BLUETOOTH_AI.md)。里面有 Windows、macOS、Linux 和 ADB 的采集方法、可直接复制的提问模板，以及改完后的验证步骤。
 
-The source checks compile the E01 helpers and can test the USB BLE host without the ICCOA runtime or a base APK. The optional Android 5.1 emulator checks cover the API 22 integration.
+1. 插拔适配器，记录设备的 USB `VID:PID`。再读取**接口描述符**和端点，提供接口号、类别、子类、协议，以及端点类型与方向。包装上的芯片名称只作参考。
+2. 把这些信息连同车机版本、MiAuto 版本和简短的 `MiAuto/USBBLE` 日志交给 AI，让它先对照 [USB 接口匹配代码](scripts/e01-usb-ble/java/com/share/connect/ble/UsbBluetoothProtocol.java) 判断卡在识别、USB 授权、HCI 初始化、BLE 广播还是手机连接。
+3. 标准 `E0 / 01 / 01` 接口已有通用识别，要求同一个接口包含中断 IN、批量 IN 和批量 OUT。代码另识别 Broadcom `0A5C:21EC` 的接口 0（`FF / 01 / 01`），它在 Mac 上通过过 HCI 和 LE 广播检查。其他厂商接口要有对应设备的描述符和 HCI 证据后再考虑加兼容。
+
+BLE 外置适配器承担配对引导。仅作为 USB 声卡出现的蓝牙音频发射器、只支持传统蓝牙的适配器，以及需要额外厂商固件才能启动的控制器，当前无法直接作为这个入口使用。
+
+## E01 源码检查与打包
+
+E01 单独使用 [`scripts/e01-usb-ble/`](scripts/e01-usb-ble/) 的工具链。验证 Java、D8 和主机侧逻辑无需底包。
 
 ```sh
 python3 -B scripts/e01-usb-ble/verify_source.py \
@@ -28,25 +46,24 @@ python3 -B scripts/e01-usb-ble/verify_source.py \
   --d8 "$ANDROID_HOME/build-tools/36.0.0/d8"
 ```
 
-Add `--btstack /path/to/btstack` to run the native host tests with the pinned BTstack source. To build the E01 APK locally, use the SHA-256-checked MiAuto E01 Android 5.1 test4 base, the matching toolchain, and your own signing files. Keep the base APK, standalone SDK, signing files and test builds local. [E01 build guide](scripts/e01-usb-ble/README.txt)
+增加 `--btstack /path/to/btstack` 可运行原生 BLE 主机测试。增加 `--serial` 可在选定的 Android 5.1 测试设备上验证 API 22 路径。实际打包需要本地持有的 E01 Android 5.1 test4 底包，脚本会核对 SHA-256。完整的工具、签名和检查参数见 [E01 构建说明](scripts/e01-usb-ble/README.txt)。
 
-## Repository layout
+## 仓库目录
 
-| Path | Contents |
+| 路径 | 内容 |
 | --- | --- |
-| [`app/`](app/) | Android application, resources and native integrations |
-| [`contract/`](contract/) | Shared Android interfaces |
-| [`scripts/e01-usb-ble/`](scripts/e01-usb-ble/) | E01 USB HCI transport, Android 5.1 patch, diagnostics and tests |
-| [`scripts/e01-mic-test/`](scripts/e01-mic-test/) | Standalone E01 microphone test app |
-| [`docs/`](docs/) | Installation, hardware diagnostics and integration notes |
-| [`site/`](site/) | Project site generated by [`scripts/build_site.py`](scripts/build_site.py) |
+| [`app/`](app/) | Android 应用、资源和原生集成 |
+| [`contract/`](contract/) | 共用 Android 接口 |
+| [`scripts/e01-usb-ble/`](scripts/e01-usb-ble/) | E01 补丁、USB BLE 桥接、诊断和测试 |
+| [`docs/`](docs/) | 安装、硬件诊断和适配说明 |
+| [`site/`](site/) | 项目网站，由 [`scripts/build_site.py`](scripts/build_site.py) 生成 |
 
-For a connection report, include the MiAuto build, head unit and Android versions, phone model, the last successful connection step, and a short relevant log. For a USB adapter, include the descriptors in the linked guide. Remove pairing codes, serial numbers, Bluetooth addresses and Wi-Fi credentials before sharing.
+反馈时请带上 MiAuto 版本、车机和手机型号、Android 版本、最后成功的连接步骤及对应日志。上传 USB 或连接日志前，删掉序列号、配对码、蓝牙地址和 Wi-Fi 凭据。底包、独立 SDK 文件、签名文件、测试 APK 和原始采集留在本地。
 
-## Credits and license
+## 致谢与许可
 
-MiAuto is built on [DiAuto Pro](https://github.com/zutaozhong-hash/DiAuto-Pro), an independent fork of [DiAuto](https://github.com/shihabal3amri/DiAuto), which is an independent fork of [Open Headunit](https://github.com/andreknieriem/open-headunit). Thanks to their contributors and [Michael Reid](https://github.com/mikereidis/headunit). E01 hotspot and cluster integration work references [DiPlay Geely E01](https://github.com/MarioZero99/DiPlay-Geely-E01).
+MiAuto 以 [DiAuto Pro](https://github.com/zutaozhong-hash/DiAuto-Pro) 为基座，继承 [DiAuto](https://github.com/shihabal3amri/DiAuto) 和 [Open Headunit](https://github.com/andreknieriem/open-headunit) 的工作。感谢各项目的贡献者和 [Michael Reid](https://github.com/mikereidis/headunit)。E01 热点与仪表适配参考 [DiPlay Geely E01](https://github.com/MarioZero99/DiPlay-Geely-E01)。
 
-The repository's source is licensed under [AGPL-3.0](LICENSE). Third-party code and assets retain their own licensing terms, including BTstack for the separate E01 build. See the [third-party notices](docs/THIRD_PARTY.md), the [E01 dependency notes](scripts/e01-usb-ble/README.txt) and the [original copyright notice](COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt).
+仓库源码按 [AGPL-3.0](LICENSE) 许可发布。第三方依赖与素材沿用各自许可，E01 的 BTstack 依赖也有单独条款。详见 [第三方声明](docs/THIRD_PARTY.md)、[E01 依赖说明](scripts/e01-usb-ble/README.txt) 与 [原始版权声明](COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt)。
 
-MiAuto is an independent community project. Product and company names belong to their respective owners. [Privacy](PRIVACY.md)
+MiAuto 是独立社区项目，产品和公司名称归各自权利人所有。[隐私说明](PRIVACY.md)
