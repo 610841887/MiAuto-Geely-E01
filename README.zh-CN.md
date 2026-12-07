@@ -1,6 +1,6 @@
 # MiAuto E01
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [下载 E01 1.0](https://github.com/610841887/MiAuto/releases/tag/v1.0) · [通用版原项目](https://github.com/PiggyBackBayonet/MiAuto)
+[English](README.md) · [简体中文](README.zh-CN.md) · [下载 E01 1.0](https://github.com/610841887/MiAuto-Geely-E01/releases/tag/v1.0) · [通用版原项目](https://github.com/PiggyBackBayonet/MiAuto)
 
 MiAuto E01 面向 GKUI 19、Android 5.1（API 22）、ARM64 和 1920×720 横屏。车机通过 ICCOA CarLink 接收小米 CarWith、OPPO Car+ 车联和 vivo Jovi InCar 的无线投屏。外置 USB BLE 适配器负责发现和配对，连接后通过 Wi-Fi 投屏。
 
