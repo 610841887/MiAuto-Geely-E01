@@ -34,11 +34,11 @@ public final class E01CarLinkSettings extends Activity {
         setContentView(resource(this, "layout", "e01_launcher_settings"));
 
         Button back = findViewById(id("e01_launcher_settings_back"));
-        styleButton(back, "da_button_surface");
+        styleButton(back, "da_surface");
         back.setOnClickListener(view -> finish());
 
         Button bluetooth = findViewById(id("e01_launcher_bluetooth_name"));
-        styleButton(bluetooth, "da_button_surface");
+        styleButton(bluetooth, "da_surface");
         bluetooth.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         showBluetoothName(bluetooth);
         bluetooth.setOnClickListener(view -> editBluetoothName(bluetooth));
@@ -61,7 +61,7 @@ public final class E01CarLinkSettings extends Activity {
         instrument.setOnCheckedChangeListener((button, enabled) -> E01CarLinkInstrument.setEnabled(this, enabled));
 
         Button diagnostics = findViewById(id("e01_carlink_diagnostics"));
-        styleButton(diagnostics, "da_button_surface");
+        styleButton(diagnostics, "da_surface");
         diagnostics.setOnClickListener(view -> startActivity(new Intent(this, E01UsbBle.Diagnostics.class)));
     }
 
@@ -115,7 +115,7 @@ public final class E01CarLinkSettings extends Activity {
         int accent = color(context, "da_accent");
         StateListDrawable background = new StateListDrawable();
         background.addState(new int[] { -android.R.attr.state_enabled },
-                rounded(context, color(context, "da_button_surface"), border, 1));
+                rounded(context, color(context, "da_surface"), border, 1));
         background.addState(new int[] { android.R.attr.state_focused }, rounded(context, surface, accent, 3));
         background.addState(new int[0], rounded(context, surface, border, 1));
         button.setBackgroundTintList(null);

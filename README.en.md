@@ -4,7 +4,7 @@
 
 MiAuto E01 receives wireless ICCOA CarLink projection from phones with Xiaomi CarWith, OPPO Car+ or vivo Jovi InCar. It targets GKUI 19, Android 5.1 (API 22), ARM64 and a 1920×720 display. A compatible USB BLE adapter handles discovery and pairing. Projection runs over Wi-Fi.
 
-![MiAuto E01 1.0 pairing screen on an Android 5.1 emulator](docs/assets/e01-pairing.png)
+![MiAuto E01 1.0 with the original pairing layout on an Android 5.1 emulator](docs/assets/e01-pairing.png)
 
 ## Connect
 

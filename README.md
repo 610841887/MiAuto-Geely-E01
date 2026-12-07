@@ -4,7 +4,7 @@
 
 MiAuto E01 面向 GKUI 19、Android 5.1（API 22）、ARM64 和 1920×720 横屏。车机通过 ICCOA CarLink 接收小米 CarWith、OPPO Car+ 车联和 vivo Jovi InCar 的无线投屏。外置 USB BLE 适配器负责发现和配对，连接后通过 Wi-Fi 投屏。
 
-![MiAuto E01 1.0 配对页，Android 5.1 模拟器](docs/assets/e01-pairing.png)
+![MiAuto E01 1.0 原版配对页，Android 5.1 模拟器](docs/assets/e01-pairing.png)
 
 ## 连接手机
 

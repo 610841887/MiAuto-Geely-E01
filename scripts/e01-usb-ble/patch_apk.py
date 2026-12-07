@@ -2662,81 +2662,6 @@ r_strings.write_text(byd_string_fields.sub("", r_strings.read_text()))
 shutil.copytree(Path(__file__).with_name("ui"), res, dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("ic_launcher.png"))
 
-# DiPlay-Geely-E01 CockpitThemeManager's default day and night palettes.
-palette = {
-    "background": ("#f4f6fa", "#0b0e14"),
-    "surface": ("#ffffff", "#141923"),
-    "button_surface": ("#f8fafc", "#1a202c"),
-    "border": ("#0f000000", "#12ffffff"),
-    "selected": ("#1fff5e00", "#2dff5e00"),
-    "text": ("#0f172a", "#f8fafc"),
-    "muted": ("#64748b", "#94a3b8"),
-    "accent": ("#ff5e00", "#ff5e00"),
-    "primary": ("#0f172a", "#ffffff"),
-    "on_primary": ("#ffffff", "#000000"),
-    "ok": ("#10b981", "#26d07c"),
-}
-for mode, qualifier in enumerate(("values", "values-night")):
-    colors = res / qualifier / "colors.xml"
-    page = ET.parse(colors)
-    for role, values in palette.items():
-        name = f"da_{role}"
-        color = page.find(f"./color[@name='{name}']")
-        if color is None:
-            color = ET.SubElement(page.getroot(), "color", {"name": name})
-        color.text = values[mode]
-    page.write(colors, encoding="utf-8", xml_declaration=True)
-
-card_drawable = res / "drawable/da_card.xml"
-page = ET.parse(card_drawable)
-page.find("./corners").set(ns + "radius", "20dp")
-page.write(card_drawable, encoding="utf-8", xml_declaration=True)
-
-styles = res / "values/styles.xml"
-page = ET.parse(styles)
-for theme in ("AppTheme", "ThemeOverlay.DiAutoSettings", "DiAutoQuickSettings", "DarkAlertDialog"):
-    style = page.find(f"./style[@name='{theme}']")
-    assert style is not None, theme
-    for attribute, role in {
-        "android:colorBackground": "background",
-        "android:textColorPrimary": "text",
-        "android:textColorSecondary": "muted",
-        "android:colorAccent": "accent",
-        "colorAccent": "accent",
-        "colorPrimary": "primary",
-        "colorOnPrimary": "on_primary",
-        "colorPrimaryContainer": "selected",
-        "colorOnPrimaryContainer": "text",
-        "colorSecondary": "primary",
-        "colorOnSecondary": "on_primary",
-        "colorSecondaryContainer": "selected",
-        "colorOnSecondaryContainer": "text",
-        "colorSurface": "surface",
-        "colorOnSurface": "text",
-        "colorSurfaceVariant": "button_surface",
-        "colorOnSurfaceVariant": "muted",
-        "colorOutline": "border",
-    }.items():
-        item = style.find(f"./item[@name='{attribute}']")
-        if item is None:
-            item = ET.SubElement(style, "item", {"name": attribute})
-        item.text = f"@color/da_{role}"
-page.find("./style[@name='AppTheme']/item[@name='android:windowBackground']").text = "@color/da_background"
-for bar in ("statusBarColor", "navigationBarColor"):
-    page.find(f"./style[@name='SplashTheme']/item[@name='android:{bar}']").text = "#0b0e14"
-page.write(styles, encoding="utf-8", xml_declaration=True)
-
-settings_layout = res / "layout/fragment_settings.xml"
-page = ET.parse(settings_layout)
-toolbar = page.find(f".//*[@{ns}id='@id/toolbar']")
-toolbar.set(app_ns + "titleTextAppearance", "@style/E01DiPlayHeading")
-for tab_id in ("tabBasic", "tabAdvanced"):
-    tab = page.find(f".//*[@{ns}id='@id/{tab_id}']")
-    tab.set("style", "@style/E01DiPlayButton")
-    tab.set(app_ns + "backgroundTint", "@color/e01_diplay_tab_surface")
-    tab.attrib.pop(app_ns + "cornerRadius")
-page.write(settings_layout, encoding="utf-8", xml_declaration=True)
-
 drive_settings_layout = res / "layout/fragment_drive_settings.xml"
 page = ET.parse(drive_settings_layout)
 settings_list = page.find("./LinearLayout")
@@ -2781,78 +2706,42 @@ for qualifier in ("layout", "layout-port"):
     layout = res / qualifier / "fragment_home.xml"
     page = ET.parse(layout)
     screen = page.find("./LinearLayout")
-    header = page.find("./LinearLayout/LinearLayout")
-    vehicle_home = page.find(f".//*[@{ns}id='@id/exit_button']")
-    settings = page.find(f".//*[@{ns}id='@id/settings_button']")
-    disconnect = page.find(f".//*[@{ns}id='@id/disconnect_button']")
-    card = page.find(f".//LinearLayout[@{ns}background='@drawable/da_card']")
-    pin = page.find(f".//*[@{ns}id='@id/pairing_code']")
-    status = page.find(f".//*[@{ns}id='@id/connection_status']")
-    assert all(view is not None for view in (screen, header, vehicle_home, settings, disconnect, card, pin, status))
+    header = screen.find("./LinearLayout")
+    settings = screen.find(f".//*[@{ns}id='@id/settings_button']")
+    assert header is not None and settings is not None, layout
 
-    for attr in (ns + "layout_marginTop", app_ns + "icon", app_ns + "iconGravity",
-                 app_ns + "iconPadding", app_ns + "iconTint"):
-        settings.attrib.pop(attr, None)
-
-    for button, primary in (
-        (settings, False), (disconnect, False),
-        (card.find(f".//*[@{ns}id='@id/refresh_pin_button']"), False),
-        (card.find(f".//*[@{ns}id='@id/connect_button']"), True),
-        (card.find(f".//*[@{ns}id='@id/wifi_button']"), True),
-    ):
-        button.set("style", "@style/E01DiPlayButton" + (".Primary" if primary else ""))
-        for attr in (ns + "textSize", ns + "textColor", app_ns + "backgroundTint", app_ns + "cornerRadius"):
-            button.attrib.pop(attr, None)
+    settings_panel = next(parent for parent in screen.iter("LinearLayout") if settings in parent)
+    settings_panel.remove(settings)
+    settings.attrib.pop(ns + "layout_marginTop", None)
     settings.attrib.update({
         ns + "layout_width": "wrap_content",
-        ns + "layout_height": "wrap_content",
-        ns + "textSize": "16sp",
+        ns + "layout_height": "56dp",
+        ns + "layout_marginStart": "8dp",
         ns + "minWidth": "0dp",
-        ns + "singleLine": "false",
-        ns + "maxLines": "2",
     })
-    header.set(ns + "gravity", "end|center_vertical")
-    title = ET.Element("TextView", {
-        "style": "@style/E01DiPlayHeading",
-        ns + "text": "CarLink",
-        ns + "gravity": "start|center_vertical",
-        ns + "layout_width": "0dp",
-        ns + "layout_weight": "1",
-        ns + "layout_height": "wrap_content",
-        ns + "maxLines": "1",
-        ns + "ellipsize": "end",
-    })
+
     close = deepcopy(settings)
     close.set(ns + "id", "@+id/e01_carlink_close_app")
     close.set(ns + "text", "@string/e01_carlink_close_app")
-    close.set(ns + "layout_marginStart", "8dp")
-    header[:] = [title, settings, close]
+    for attr in ("icon", "iconGravity", "iconPadding", "iconTint"):
+        close.attrib.pop(app_ns + attr, None)
 
-    card.attrib.update({
-        ns + "layout_width": "match_parent",
-        ns + "layout_height": "wrap_content",
-        ns + "layout_weight": "1",
-        ns + "layout_marginTop": "@dimen/e01_diplay_section_gap",
-        ns + "padding": "@dimen/e01_diplay_card_inset",
-    })
-    card.remove(card.find(f"./TextView[@{ns}text='@string/da_wireless']"))
-    status.attrib.pop(ns + "layout_marginTop", None)
-    status.set(ns + "fontFamily", "sans-serif-medium")
-    pin.attrib.update({
-        ns + "maxLines": "1",
-        app_ns + "autoSizeTextType": "uniform",
-        app_ns + "autoSizeMinTextSize": "24sp",
-        app_ns + "autoSizeMaxTextSize": "52sp",
-        app_ns + "autoSizeStepGranularity": "1sp",
-    })
-    screen.set(ns + "padding", "@dimen/e01_diplay_page_inset")
-    screen[:] = [header, card, disconnect, vehicle_home]
+    actions = header
+    if qualifier == "layout-port":
+        # Give the buttons their own row so the original header fits on narrow screens.
+        actions = ET.Element("LinearLayout", {
+            ns + "layout_width": "match_parent",
+            ns + "layout_height": "wrap_content",
+            ns + "gravity": "end|center_vertical",
+        })
+        screen.insert(0, actions)
+    actions.extend((settings, close))
     page.write(layout, encoding="utf-8", xml_declaration=True)
 
 metadata=root/"apktool.yml"
 text=metadata.read_text()
 assert "versionCode: 40" in text and "0.2.0-e01-test4" in text
-version_code = 62
+version_code = 63
 version_name = "1.0"
 metadata.write_text(text.replace("versionCode: 40", f"versionCode: {version_code}").replace("0.2.0-e01-test4", version_name))
 print("Patched the SDK USB transport, Android 5.1 hotspot reuse and SDK thread-local buffers.")

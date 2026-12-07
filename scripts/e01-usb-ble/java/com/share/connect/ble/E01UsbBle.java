@@ -819,7 +819,7 @@ public final class E01UsbBle {
             output.setTextIsSelectable(true);
             screen.addView(output);
             Button retry = new Button(this);
-            E01CarLinkSettings.styleButton(retry, "da_button_surface");
+            E01CarLinkSettings.styleButton(retry, "da_surface");
             retry.setText("重新检测 USB 蓝牙");
             retry.setOnClickListener(view -> {
                 if (current == null) {

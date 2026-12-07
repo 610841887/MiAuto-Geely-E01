@@ -1,5 +1,6 @@
 # MiAuto E01 1.0 — 2026-12-07
 
+- Build 63 restores MiAuto's original pairing screen and colors, with Settings and Close in the top right.
 - Standalone CarLink receiver for GKUI 19, Android 5.1 and ARM64, with USB BLE pairing and Wi-Fi projection.
 - Uses the head unit's actual hotspot frequency. Includes boot standby, reconnect, projection launch on connect and a full-exit action.
 - Includes Android 5.1 video, audio and microphone compatibility, touch event coalescing, and E01 steering-wheel and illumination integration.

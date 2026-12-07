@@ -110,10 +110,10 @@ python3 -B scripts/e01-usb-ble/build_apk.py \
   --btstack "$E01_BTSTACK_DIR" \
   --keystore "$E01_KEYSTORE" \
   --password-file "$E01_KEYSTORE_PASSWORD_FILE" \
-  --output "$PWD/outputs/MiAuto-E01-1.0.apk"
+  --output "$PWD/outputs/MiAuto-E01-1.0-build63.apk"
 
 build_apk.py --help 列出所有参数。默认从车机取热点频率。
-应用版本为 1.0（versionCode 62）。覆盖安装须沿用车机上已安装的 E01 APK 签名，保留应用数据。
+应用版本为 1.0（versionCode 63）。覆盖安装须沿用车机上已安装的 E01 APK 签名，保留应用数据。
 签名密码通过 --password-file 单独读取，构建脚本不把签名密钥或密码文件写入 APK。
 输出新增 classes7.dex、arm64-v8a 原生主机和依赖许可证。
 SDK 没有公开源码，patch_apk.py 在 test4 已有的 SDK 方法中加入 USB 分支。
